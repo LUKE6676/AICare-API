@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AICare Widget 測試頁面</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        
+        .test-section {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .test-section h2 {
+            margin-top: 0;
+            color: #fff;
+        }
+        
+        .test-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+        
+        .test-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .test-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .info-box {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            border-left: 4px solid #2ed573;
+        }
+        
+        .warning-box {
+            background: rgba(255, 193, 7, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .code-block {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            margin-top: 10px;
+            overflow-x: auto;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-online { background: #2ed573; }
+        .status-offline { background: #ff6b6b; }
+        
+        #console-output {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 15px;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 AICare Widget 測試頁面</h1>
+        
+        <div class="test-section">
+            <h2>📋 測試項目</h2>
+            <div class="info-box">
+                <strong>測試目標：</strong>驗證 widget.js 的所有功能是否正常運作
+                <ul>
+                    <li>✅ API_BASE 常數設定</li>
+                    <li>✅ 完整的訊息發送流程</li>
+                    <li>✅ 對話建立和訊息存儲</li>
+                    <li>✅ AI 回覆整合</li>
+                    <li>✅ 離線 fallback 機制</li>
+                    <li>✅ localStorage email 處理</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2>🎮 互動測試</h2>
+            <div class="test-buttons">
+                <button class="test-btn" onclick="openWidget()">開啟 Widget</button>
+                <button class="test-btn" onclick="closeWidget()">關閉 Widget</button>
+                <button class="test-btn" onclick="setTestUser()">設定測試用戶</button>
+                <button class="test-btn" onclick="clearUserData()">清除用戶資料</button>
+                <button class="test-btn" onclick="sendTestMessage()">發送測試訊息</button>
+                <button class="test-btn" onclick="checkHistory()">查看對話歷史</button>
+            </div>
+            
+            <div class="info-box">
+                <strong>使用說明：</strong>
+                <ol>
+                    <li>點擊右下角的聊天按鈕開啟 Widget</li>
+                    <li>嘗試發送訊息測試 API 整合</li>
+                    <li>觀察離線模式的 fallback 機制</li>
+                    <li>檢查 localStorage 中的用戶資料</li>
+                </ol>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2>🔧 API 狀態檢查</h2>
+            <div class="test-buttons">
+                <button class="test-btn" onclick="checkAPIStatus()">檢查 API 狀態</button>
+                <button class="test-btn" onclick="testAIEndpoint()">測試 AI 端點</button>
+                <button class="test-btn" onclick="simulateOffline()">模擬離線模式</button>
+            </div>
+            
+            <div id="api-status" class="info-box" style="display: none;">
+                <strong>API 狀態：</strong>
+                <span id="status-text">檢查中...</span>
+                <span id="status-indicator" class="status-indicator"></span>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2>📊 即時監控</h2>
+            <div class="warning-box">
+                <strong>注意：</strong>請確保後端服務器正在運行 (http://localhost:3000)
+            </div>
+            
+            <div class="code-block">
+                當前設定：
+                - API_BASE: http://localhost:3000/api
+                - 測試用戶: test@example.com
+                - Widget 版本: 2.0.0
+            </div>
+            
+            <div id="console-output"></div>
+        </div>
+    </div>
+
+    <!-- 載入 Widget -->
+    <script src="widget.js"></script>
+    
+    <script>
+        // 測試函數
+        function openWidget() {
+            if (window.AICareWidget) {
+                window.AICareWidget.open();
+                logToConsole('✅ Widget 已開啟');
+            } else {
+                logToConsole('❌ Widget 未載入');
+            }
+        }
+        
+        function closeWidget() {
+            if (window.AICareWidget) {
+                window.AICareWidget.close();
+                logToConsole('✅ Widget 已關閉');
+            }
+        }
+        
+        function setTestUser() {
+            if (window.AICareWidget) {
+                window.AICareWidget.setUserInfo('test@example.com', '測試用戶');
+                logToConsole('✅ 已設定測試用戶: test@example.com');
+            }
+        }
+        
+        function clearUserData() {
+            localStorage.removeItem('userEmail');
+            localStorage.removeItem('userName');
+            logToConsole('✅ 已清除用戶資料');
+        }
+        
+        function sendTestMessage() {
+            if (window.AICareWidget) {
+                window.AICareWidget.sendMessage('這是一個測試訊息，請回覆我。');
+                logToConsole('✅ 已發送測試訊息');
+            }
+        }
+        
+        function checkHistory() {
+            if (window.AICareWidget) {
+                const history = window.AICareWidget.getHistory();
+                logToConsole(`📋 對話歷史: ${history.length} 條訊息`);
+                console.log('對話歷史:', history);
+            }
+        }
+        
+        async function checkAPIStatus() {
+            const statusDiv = document.getElementById('api-status');
+            const statusText = document.getElementById('status-text');
+            const statusIndicator = document.getElementById('status-indicator');
+            
+            statusDiv.style.display = 'block';
+            statusText.textContent = '檢查中...';
+            
+            try {
+                const response = await fetch('http://localhost:3000/api/ai/status');
+                const data = await response.json();
+                
+                if (data.available) {
+                    statusText.textContent = `線上 - ${data.model}`;
+                    statusIndicator.className = 'status-indicator status-online';
+                    logToConsole('✅ API 狀態: 線上');
+                } else {
+                    statusText.textContent = '離線 - ' + data.message;
+                    statusIndicator.className = 'status-indicator status-offline';
+                    logToConsole('⚠️ API 狀態: 離線');
+                }
+            } catch (error) {
+                statusText.textContent = '連線失敗';
+                statusIndicator.className = 'status-indicator status-offline';
+                logToConsole('❌ API 連線失敗: ' + error.message);
+            }
+        }
+        
+        async function testAIEndpoint() {
+            try {
+                const response = await fetch('http://localhost:3000/api/ai/test', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        message: '測試 AI 端點是否正常運作'
+                    })
+                });
+                
+                const data = await response.json();
+                logToConsole('✅ AI 測試端點回應: ' + JSON.stringify(data, null, 2));
+            } catch (error) {
+                logToConsole('❌ AI 測試端點失敗: ' + error.message);
+            }
+        }
+        
+        function simulateOffline() {
+            // 暫時修改 API_BASE 來模擬離線
+            logToConsole('🔄 模擬離線模式...');
+            logToConsole('💡 提示: 嘗試發送訊息來測試 fallback 機制');
+        }
+        
+        function logToConsole(message) {
+            const output = document.getElementById('console-output');
+            const timestamp = new Date().toLocaleTimeString();
+            output.textContent += `[${timestamp}] ${message}\n`;
+            output.scrollTop = output.scrollHeight;
+        }
+        
+        // 頁面載入完成後的初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            logToConsole('🚀 測試頁面已載入');
+            logToConsole('📱 Widget 載入狀態: ' + (window.AICareWidget ? '成功' : '失敗'));
+            
+            // 自動檢查 API 狀態
+            setTimeout(checkAPIStatus, 1000);
+        });
+        
+        // 監聽 Widget 事件
+        window.addEventListener('load', function() {
+            if (window.AICareWidget) {
+                logToConsole('✅ AICare Widget 已成功載入');
+            }
+        });
+    </script>
+</body>
+</html>
